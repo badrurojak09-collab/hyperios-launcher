@@ -32,7 +32,8 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
         int page = dark ? 0xFF000000 : Ui.PAGE_LIGHT;
         getWindow().setStatusBarColor(page);
         getWindow().setNavigationBarColor(page);
-        WindowInsetsController ctl = getWindow().getInsetsController();
+        // getDecorView() installs the decor view. Without it getInsetsController() crashes.
+        WindowInsetsController ctl = getWindow().getDecorView().getWindowInsetsController();
         if (ctl != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;

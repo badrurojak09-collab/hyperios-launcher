@@ -74,7 +74,8 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        WindowInsetsController ctl = getWindow().getInsetsController();
+        // getDecorView() installs the decor view. Without it getInsetsController() crashes.
+        WindowInsetsController ctl = getWindow().getDecorView().getWindowInsetsController();
         if (ctl != null) {
             ctl.setSystemBarsAppearance(0,
                     WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
