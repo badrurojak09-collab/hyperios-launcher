@@ -49,7 +49,8 @@ fi
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:hyperios --key-pass pass:hyperios \
     --v1-signing-enabled true --v2-signing-enabled true \
     --out "$OUT/HyperIOS-1.0.0.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "$OUT/HyperIOS-1.0.0.apk" | head -3
-"$BT/aapt2" dump badging "$OUT/HyperIOS-1.0.0.apk" | head -4
+"$BT/apksigner" verify "--min-sdk-version=34" "$OUT/HyperIOS-1.0.0.apk"
+"$BT/aapt2" dump badging "$OUT/HyperIOS-1.0.0.apk" > "$OUT/badging.txt"
+head -4 "$OUT/badging.txt"
 ls -lh "$OUT/HyperIOS-1.0.0.apk"
 echo "APK ready: $OUT/HyperIOS-1.0.0.apk"
