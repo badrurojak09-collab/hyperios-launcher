@@ -166,11 +166,29 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
             @Override public void run() { wallpaperPage(); }
         });
         Ui.divider(this, homeCard, dark);
+        addRow(homeCard, Ui.row(this, "Icon size", iconSizeLabel(Prefs.iconSize(this)),
+                dark, Ui.chevron(this, dark)), new Runnable() {
+            @Override public void run() { iconSizePage(); }
+        });
+        Ui.divider(this, homeCard, dark);
+        addRow(homeCard, Ui.row(this, "Hidden apps", Apps.hidden(this).size() + " hidden",
+                dark, Ui.chevron(this, dark)), new Runnable() {
+            @Override public void run() { hiddenPage(); }
+        });
+        Ui.divider(this, homeCard, dark);
         addRow(homeCard, switchRow("App labels", "Show names under icons", Prefs.labels(this),
                 new Toggle() {
                     @Override public void set(boolean on) {
                         Prefs.get(SettingsActivity.this).edit()
                                 .putBoolean(Prefs.LABELS, on).apply();
+                    }
+                }), null);
+        Ui.divider(this, homeCard, dark);
+        addRow(homeCard, switchRow("Second page", "Clock, toggles and frequent apps",
+                Prefs.widgetPage(this), new Toggle() {
+                    @Override public void set(boolean on) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putBoolean(Prefs.WIDGET_PAGE, on).apply();
                     }
                 }), null);
         content.addView(homeCard);
@@ -267,6 +285,61 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
         }
         content.addView(card);
         page("Icon shape", true, content);
+    }
+
+    private void iconSizePage() {
+        LinearLayout content = Ui.vbox(this);
+        content.addView(heading("Icon size"));
+        LinearLayout card = Ui.card(this, dark);
+        final String[] labels = { "Small", "Normal", "Large" };
+        final String[] notes = { "50 dp", "58 dp", "66 dp" };
+        for (int i = 0; i < labels.length; i++) {
+            boolean selected = i == Prefs.iconSize(this);
+            LinearLayout row = Ui.row(this, labels[i], notes[i], dark, Ui.check(this, selected));
+            final int value = i;
+            addRow(card, row, new Runnable() {
+                @Override public void run() {
+                    Prefs.get(SettingsActivity.this).edit()
+                            .putInt(Prefs.ICON_SIZE, value).apply();
+                    rerun();
+                }
+            });
+            if (i < labels.length - 1) Ui.divider(this, card, dark);
+        }
+        content.addView(card);
+        page("Icon size", true, content);
+    }
+
+    private void hiddenPage() {
+        LinearLayout content = Ui.vbox(this);
+        content.addView(heading("Hidden apps"));
+        LinearLayout card = Ui.card(this, dark);
+        java.util.Set<String> hidden = Apps.hidden(this);
+        java.util.List<Apps.Entry> all = Apps.load(this);
+        int shownRows = 0;
+        for (final Apps.Entry e : all) {
+            final boolean isHidden = hidden.contains(e.pkg);
+            android.widget.Switch sw = Ui.toggle(this, isHidden);
+            sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                    Apps.setHidden(SettingsActivity.this, e.pkg, on);
+                }
+            });
+            LinearLayout row = Ui.row(this, e.label, isHidden ? "Hidden" : e.pkg, dark, sw);
+            if (shownRows > 0) Ui.divider(this, card, dark);
+            card.addView(row, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            shownRows++;
+        }
+        content.addView(card);
+
+        TextView note = Ui.text(this,
+                "A hidden app is removed from the home screen, the drawer and the dock."
+                        + " Turn the switch off to show it again.",
+                12.5f, subColor());
+        note.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), 0);
+        content.addView(note);
+        page("Hidden apps", true, content);
     }
 
     private void wallpaperPage() {
@@ -384,6 +457,12 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
         if (top != null) top.run();
     }
 
+    private String iconSizeLabel(int value) {
+        if (value == 0) return "Small";
+        if (value == 2) return "Large";
+        return "Normal";
+    }
+
     private String iconLabel(String value) {
         if (Prefs.STYLE_CIRCLE.equals(value)) return "Circle";
         if (Prefs.STYLE_ORIGINAL.equals(value)) return "Original icon";
@@ -408,6 +487,12 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
     @Override public void onSwipeUp() {}
 
     @Override public void onSwipeDown() {}
+
+    @Override public void onSwipeLeft() {}
+
+    @Override public void onSwipeRight() {}
+
+    @Override public void onDoubleTap() {}
 
     @Override public void onEdgeBack() { back(); }
 }

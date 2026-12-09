@@ -2,6 +2,7 @@ package com.hyperios.launcher;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -14,8 +15,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Loads and launches installed apps. */
+/** Loads, launches and remembers installed apps. */
 public final class Apps {
+
+    private static final int RECENT_MAX = 12;
 
     public static class Entry {
         public final String label;
@@ -27,6 +30,10 @@ public final class Apps {
             this.label = label;
             this.pkg = pkg;
             this.cls = cls;
+        }
+
+        public String key() {
+            return pkg + "/" + cls;
         }
     }
 
@@ -50,6 +57,15 @@ public final class Apps {
                 return a.label.compareToIgnoreCase(b.label);
             }
         });
+        return out;
+    }
+
+    /** Removes the apps the user hid from the home screen and drawer. */
+    public static List<Entry> visible(Context c, List<Entry> all) {
+        Set<String> hidden = hidden(c);
+        if (hidden.isEmpty()) return all;
+        List<Entry> out = new ArrayList<>();
+        for (Entry e : all) if (!hidden.contains(e.pkg)) out.add(e);
         return out;
     }
 
@@ -97,5 +113,59 @@ public final class Apps {
         } catch (Exception ex) {
             return false;
         }
+    }
+
+    // ------------------------------------------------------------- recent apps
+
+    /** Saves a launch, most recent first. */
+    public static void record(Context c, Entry e) {
+        List<String> keys = recordedKeys(c);
+        keys.remove(e.key());
+        keys.add(0, e.key());
+        while (keys.size() > RECENT_MAX) keys.remove(keys.size() - 1);
+        StringBuilder sb = new StringBuilder();
+        for (String k : keys) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(k);
+        }
+        Prefs.get(c).edit().putString(Prefs.RECENT, sb.toString()).apply();
+    }
+
+    private static List<String> recordedKeys(Context c) {
+        String raw = Prefs.get(c).getString(Prefs.RECENT, "");
+        List<String> keys = new ArrayList<>();
+        if (raw == null || raw.length() == 0) return keys;
+        for (String line : raw.split("\n")) {
+            if (line.trim().length() > 0) keys.add(line.trim());
+        }
+        return keys;
+    }
+
+    /** Apps in the order the user opened them. */
+    public static List<Entry> recent(Context c, List<Entry> all) {
+        List<Entry> out = new ArrayList<>();
+        for (String key : recordedKeys(c)) {
+            for (Entry e : all) {
+                if (e.key().equals(key)) {
+                    out.add(e);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------- hidden apps
+
+    public static Set<String> hidden(Context c) {
+        Set<String> set = Prefs.get(c).getStringSet(Prefs.HIDDEN, null);
+        return set == null ? new HashSet<String>() : new HashSet<>(set);
+    }
+
+    public static void setHidden(Context c, String pkg, boolean hidden) {
+        Set<String> set = hidden(c);
+        if (hidden) set.add(pkg);
+        else set.remove(pkg);
+        Prefs.get(c).edit().putStringSet(Prefs.HIDDEN, set).apply();
     }
 }

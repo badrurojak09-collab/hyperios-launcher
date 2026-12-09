@@ -8,12 +8,16 @@ public final class Prefs {
     private static final String FILE = "hyperios";
 
     public static final String ICON_STYLE = "icon_style";
+    public static final String ICON_SIZE = "icon_size";
     public static final String WALLPAPER = "wallpaper";
     public static final String GRID_COLS = "grid_cols";
     public static final String GRID_ROWS = "grid_rows";
     public static final String GESTURE_UP = "gesture_up";
     public static final String GESTURE_DOWN = "gesture_down";
     public static final String GESTURE_EDGE = "gesture_edge";
+    public static final String WIDGET_PAGE = "widget_page";
+    public static final String RECENT = "recent_apps";
+    public static final String HIDDEN = "hidden_packages";
     public static final String DARK = "dark";
     public static final String LABELS = "labels";
 
@@ -21,12 +25,27 @@ public final class Prefs {
     public static final String STYLE_CIRCLE = "circle";
     public static final String STYLE_ORIGINAL = "original";
 
+    private Prefs() {}
+
     public static SharedPreferences get(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
     public static String iconStyle(Context c) {
         return get(c).getString(ICON_STYLE, STYLE_IOS);
+    }
+
+    /** 0 small, 1 normal, 2 large. */
+    public static int iconSize(Context c) {
+        return get(c).getInt(ICON_SIZE, 1);
+    }
+
+    public static int iconSizeDp(Context c) {
+        switch (iconSize(c)) {
+            case 0: return 50;
+            case 2: return 66;
+            default: return 58;
+        }
     }
 
     public static String wallpaper(Context c) {
@@ -53,11 +72,22 @@ public final class Prefs {
         return get(c).getBoolean(GESTURE_EDGE, true);
     }
 
+    public static boolean widgetPage(Context c) {
+        return get(c).getBoolean(WIDGET_PAGE, true);
+    }
+
     public static boolean dark(Context c) {
         return get(c).getBoolean(DARK, false);
     }
 
     public static boolean labels(Context c) {
         return get(c).getBoolean(LABELS, true);
+    }
+
+    /** String form of the icon settings, used to detect a change. */
+    public static String signature(Context c) {
+        return iconStyle(c) + "|" + iconSize(c) + "|" + labels(c) + "|"
+                + widgetPage(c) + "|" + cols(c) + "x" + rows(c) + "|"
+                + wallpaper(c) + "|" + gestureUp(c) + gestureDown(c) + gestureEdge(c);
     }
 }

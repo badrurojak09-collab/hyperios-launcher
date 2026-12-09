@@ -10,11 +10,18 @@ Minimum Android 14 (API 34).
 
 ## Fitur
 
+- Dua halaman home dengan titik halaman. Usap kiri atau kanan untuk pindah.
+- Halaman kedua: jam besar, tombol cepat (Wi-Fi, Bluetooth, lampu, suara)
+  dan daftar aplikasi yang sering dipakai.
+- App drawer dengan pencarian, huruf A-Z, dan tab *All apps* / *Recent*.
+- Tekan lama di ruang kosong untuk panel HyperOS (wallpaper, ikon, grid, pengaturan).
+- Sembunyikan aplikasi dari home, drawer dan dock. Atur lagi di Settings > Hidden apps.
+- Ukuran ikon: kecil, normal, besar.
 - Grid home 4x5, 4x6, 5x5 atau 5x6.
-- App drawer dengan pencarian.
 - Bentuk ikon: iOS squircle, bulat, atau ikon asli.
 - Wallpaper gradien (Aurora, Sunset, Ocean, Mono) atau wallpaper sistem.
-- Tekan lama ikon untuk App info atau Uninstall.
+- Tekan lama ikon untuk App info, Uninstall atau Hide.
+- Ketuk dua kali di home untuk membuka pencarian.
 - Tema gelap untuk halaman pengaturan.
 
 ## Build
@@ -26,7 +33,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 ./scripts/build.sh
 ```
 
-APK hasil build: `build/HyperIOS-1.0.0.apk`.
+APK hasil build: `build/HyperIOS-1.1.0.apk`.
 
 ## Pasang
 
