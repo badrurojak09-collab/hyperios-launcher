@@ -1,7 +1,11 @@
 package com.hyperios.launcher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,6 +15,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsetsController;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -210,6 +215,22 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
                 }), null);
         content.addView(lookCard);
 
+        content.addView(heading("Lock screen"));
+        LinearLayout lockCard = Ui.card(this, dark);
+        addRow(lockCard, Ui.row(this, "Lock screen", lockStyleLabel(Prefs.lockStyle(this))
+                + " clock", dark, Ui.chevron(this, dark)), new Runnable() {
+            @Override public void run() { lockPage(); }
+        });
+        Ui.divider(this, lockCard, dark);
+        addRow(lockCard, switchRow("Quick actions", "Torch, camera and phone",
+                Prefs.lockActions(this), new Toggle() {
+                    @Override public void set(boolean on) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putBoolean(Prefs.LOCK_ACTIONS, on).apply();
+                    }
+                }), null);
+        content.addView(lockCard);
+
         content.addView(heading("Gestures"));
         LinearLayout gestureCard = Ui.card(this, dark);
         addRow(gestureCard, Ui.row(this, "Swipe up", "Open all apps", dark,
@@ -364,6 +385,103 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
         page("Wallpaper", true, content);
     }
 
+    private void lockPage() {
+        LinearLayout content = Ui.vbox(this);
+        content.addView(heading("Clock style"));
+        LinearLayout clockCard = Ui.card(this, dark);
+        final String[] values = { Prefs.LOCK_BIG, Prefs.LOCK_STACK, Prefs.LOCK_MINIMAL };
+        final String[] labels = { "HyperOS big", "Stacked", "Minimal" };
+        final String[] notes = { "Large time on the left", "Hour over minute", "Small and centered" };
+        for (int i = 0; i < values.length; i++) {
+            boolean selected = values[i].equals(Prefs.lockStyle(this));
+            LinearLayout row = Ui.row(this, labels[i], notes[i], dark, Ui.check(this, selected));
+            final String value = values[i];
+            addRow(clockCard, row, new Runnable() {
+                @Override public void run() {
+                    Prefs.get(SettingsActivity.this).edit()
+                            .putString(Prefs.LOCK_STYLE, value).apply();
+                    rerun();
+                }
+            });
+            if (i < values.length - 1) Ui.divider(this, clockCard, dark);
+        }
+        content.addView(clockCard);
+
+        content.addView(heading("Content"));
+        LinearLayout contentCard = Ui.card(this, dark);
+        String greeting = Prefs.lockGreeting(this);
+        addRow(contentCard, Ui.row(this, "Greeting",
+                TextUtils.isEmpty(greeting) ? "Follows the time of day" : greeting,
+                dark, Ui.chevron(this, dark)), new Runnable() {
+            @Override public void run() { greetingDialog(); }
+        });
+        Ui.divider(this, contentCard, dark);
+        addRow(contentCard, switchRow("Date", "Show the day and the date",
+                Prefs.lockDate(this), new Toggle() {
+                    @Override public void set(boolean on) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putBoolean(Prefs.LOCK_DATE, on).apply();
+                    }
+                }), null);
+        Ui.divider(this, contentCard, dark);
+        addRow(contentCard, switchRow("Quick actions", "Torch, camera and phone",
+                Prefs.lockActions(this), new Toggle() {
+                    @Override public void set(boolean on) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putBoolean(Prefs.LOCK_ACTIONS, on).apply();
+                    }
+                }), null);
+        content.addView(contentCard);
+
+        content.addView(heading("Preview"));
+        LinearLayout previewCard = Ui.card(this, dark);
+        addRow(previewCard, Ui.row(this, "Show lock screen", "Full screen preview",
+                dark, Ui.chevron(this, dark)), new Runnable() {
+            @Override public void run() {
+                startActivity(new Intent(SettingsActivity.this, LockActivity.class));
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            }
+        });
+        content.addView(previewCard);
+
+        TextView note = Ui.text(this,
+                "Android does not let a normal app replace the system lock screen. "
+                        + "This HyperIOS lock screen opens from the widget page and from here.",
+                12.5f, subColor());
+        note.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), 0);
+        content.addView(note);
+        page("Lock screen", true, content);
+    }
+
+    private void greetingDialog() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setText(Prefs.lockGreeting(this));
+        input.setHint("Good morning, afternoon or evening");
+        input.setPadding(Ui.dp(this, 24), Ui.dp(this, 12), Ui.dp(this, 24), Ui.dp(this, 4));
+        new AlertDialog.Builder(this)
+                .setTitle("Greeting")
+                .setView(input)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putString(Prefs.LOCK_GREETING, input.getText().toString().trim())
+                                .apply();
+                        rerun();
+                    }
+                })
+                .setNeutralButton("Automatic", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        Prefs.get(SettingsActivity.this).edit()
+                                .putString(Prefs.LOCK_GREETING, "").apply();
+                        rerun();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
     private void gesturePage() {
         LinearLayout content = Ui.vbox(this);
         content.addView(heading("HyperOS gestures"));
@@ -461,6 +579,12 @@ public class SettingsActivity extends Activity implements GestureRoot.Listener {
         if (value == 0) return "Small";
         if (value == 2) return "Large";
         return "Normal";
+    }
+
+    private String lockStyleLabel(String value) {
+        if (Prefs.LOCK_STACK.equals(value)) return "Stacked";
+        if (Prefs.LOCK_MINIMAL.equals(value)) return "Minimal";
+        return "HyperOS big";
     }
 
     private String iconLabel(String value) {

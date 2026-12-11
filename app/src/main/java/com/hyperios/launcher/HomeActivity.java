@@ -6,8 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.content.IntentFilter;
 import android.hardware.camera2.CameraManager;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -51,6 +53,7 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
     private GridLayout grid, drawerGrid;
     private EditText search;
     private TextView clock, date, bigClock, bigDate, tabAll, tabRecent;
+    private TextView widgetBattery, widgetBatteryNote, torchTileState;
 
     private final List<Apps.Entry> apps = new ArrayList<>();
     private final List<Apps.Entry> shown = new ArrayList<>();
@@ -270,38 +273,107 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
         });
         col.addView(searchCard);
 
+        TextView section = Ui.text(this, "HYPEROS WIDGETS", 11.5f, 0xB3FFFFFF);
+        section.setLetterSpacing(0.08f);
+        section.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        section.setPadding(Ui.dp(this, 6), Ui.dp(this, 18), 0, Ui.dp(this, 2));
+        col.addView(section);
+
         LinearLayout clockCard = Ui.card(this, true);
-        clockCard.setBackground(Ui.bg(0x1FFFFFFF, 28, this));
+        clockCard.setOrientation(LinearLayout.HORIZONTAL);
+        clockCard.setGravity(Gravity.CENTER_VERTICAL);
+        clockCard.setBackground(Ui.bg(0x1FFFFFFF, 30, this));
         clockCard.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 18));
         LinearLayout.LayoutParams ccLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ccLp.topMargin = Ui.dp(this, 12);
-        bigClock = Ui.text(this, "", 60, Color.WHITE);
+        LinearLayout clockCol = Ui.vbox(this);
+        bigClock = Ui.text(this, "", 62, Color.WHITE);
         bigClock.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
+        bigClock.setIncludeFontPadding(false);
         bigDate = Ui.text(this, "", 14, 0xE6FFFFFF);
-        clockCard.addView(bigClock);
-        clockCard.addView(bigDate);
+        bigDate.setPadding(0, Ui.dp(this, 6), 0, 0);
+        clockCol.addView(bigClock);
+        clockCol.addView(bigDate);
+        clockCard.addView(clockCol, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        LinearLayout batteryCol = Ui.vbox(this);
+        batteryCol.setGravity(Gravity.END);
+        widgetBattery = Ui.text(this, "", 30, Color.WHITE);
+        widgetBattery.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        widgetBattery.setGravity(Gravity.END);
+        widgetBatteryNote = Ui.text(this, "Battery", 12, 0x99FFFFFF);
+        widgetBatteryNote.setGravity(Gravity.END);
+        batteryCol.addView(widgetBattery);
+        batteryCol.addView(widgetBatteryNote);
+        clockCard.addView(batteryCol, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(clockCard, ccLp);
 
-        LinearLayout toggles = Ui.hbox(this);
-        toggles.setPadding(0, Ui.dp(this, 12), 0, 0);
-        toggles.addView(tile("Wi-Fi", new Runnable() {
+        LinearLayout control = Ui.card(this, true);
+        control.setBackground(Ui.bg(0x1FFFFFFF, 30, this));
+        control.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        LinearLayout.LayoutParams ctlLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ctlLp.topMargin = Ui.dp(this, 12);
+        TextView ctlTitle = Ui.text(this, "Control center", 13, 0xCCFFFFFF);
+        ctlTitle.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 10));
+        control.addView(ctlTitle);
+
+        LinearLayout rowA = Ui.hbox(this);
+        rowA.addView(toggleTile("Wi-Fi", "Open panel", new Runnable() {
             @Override public void run() { openPanel(Settings.Panel.ACTION_INTERNET_CONNECTIVITY); }
         }), tileLp(true));
-        toggles.addView(tile("Bluetooth", new Runnable() {
+        rowA.addView(toggleTile("Bluetooth", "Open panel", new Runnable() {
             @Override public void run() { openPanel("android.settings.BLUETOOTH_SETTINGS"); }
         }), tileLp(false));
-        toggles.addView(tile("Torch", new Runnable() {
+        control.addView(rowA, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout rowB = Ui.hbox(this);
+        LinearLayout torchTile = toggleTile("Torch", "Off", new Runnable() {
             @Override public void run() { toggleTorch(); }
-        }), tileLp(false));
-        toggles.addView(tile("Sound", new Runnable() {
+        });
+        rowB.addView(torchTile, tileLp(true));
+        rowB.addView(toggleTile("Sound", "Open panel", new Runnable() {
             @Override public void run() {
                 try {
                     startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
                 } catch (Exception ignored) {}
             }
         }), tileLp(false));
-        col.addView(toggles);
+        LinearLayout.LayoutParams rowBLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowBLp.topMargin = Ui.dp(this, 8);
+        control.addView(rowB, rowBLp);
+        col.addView(control, ctlLp);
+
+        LinearLayout lockCard = Ui.card(this, true);
+        lockCard.setOrientation(LinearLayout.HORIZONTAL);
+        lockCard.setGravity(Gravity.CENTER_VERTICAL);
+        lockCard.setBackground(Ui.bg(0x1FFFFFFF, 30, this));
+        lockCard.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        LinearLayout lockCol = Ui.vbox(this);
+        TextView lockTitle = Ui.text(this, "Lock screen", 15, Color.WHITE);
+        lockCol.addView(lockTitle);
+        TextView lockSub = Ui.text(this, "Big clock, greeting and quick actions", 12, 0x99FFFFFF);
+        lockSub.setPadding(0, Ui.dp(this, 3), 0, 0);
+        lockCol.addView(lockSub);
+        lockCard.addView(lockCol, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        lockCard.addView(Ui.text(this, "\u203A", 24, 0x99FFFFFF));
+        Ui.clickable(lockCard);
+        lockCard.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(HomeActivity.this, LockActivity.class));
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            }
+        });
+        LinearLayout.LayoutParams lockLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lockLp.topMargin = Ui.dp(this, 12);
+        col.addView(lockCard, lockLp);
 
         LinearLayout appsCard = Ui.card(this, true);
         appsCard.setBackground(Ui.bg(0x1FFFFFFF, 28, this));
@@ -332,6 +404,23 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lp.leftMargin = first ? 0 : Ui.dp(this, 8);
         return lp;
+    }
+
+    private LinearLayout toggleTile(String label, String state, final Runnable action) {
+        LinearLayout tile = Ui.vbox(this);
+        tile.setBackground(Ui.bg(0x1AFFFFFF, 22, this));
+        tile.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        TextView name = Ui.text(this, label, 14, Color.WHITE);
+        tile.addView(name);
+        TextView sub = Ui.text(this, state, 11.5f, 0x99FFFFFF);
+        sub.setPadding(0, Ui.dp(this, 2), 0, 0);
+        tile.addView(sub);
+        if ("Torch".equals(label)) torchTileState = sub;
+        Ui.clickable(tile);
+        tile.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { action.run(); }
+        });
+        return tile;
     }
 
     private View tile(final String label, final Runnable action) {
@@ -927,6 +1016,7 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
             String id = cm.getCameraIdList()[0];
             torch = !torch;
             cm.setTorchMode(id, torch);
+            if (torchTileState != null) torchTileState.setText(torch ? "On" : "Off");
             Toast.makeText(this, torch ? "Torch on" : "Torch off", Toast.LENGTH_SHORT).show();
         } catch (Exception ex) {
             Toast.makeText(this, "Torch is not available", Toast.LENGTH_SHORT).show();
@@ -943,6 +1033,24 @@ public class HomeActivity extends Activity implements GestureRoot.Listener {
         if (date != null) date.setText(d);
         if (bigClock != null) bigClock.setText(hm);
         if (bigDate != null) bigDate.setText(d);
+        updateBattery();
+    }
+
+    private void updateBattery() {
+        try {
+            Intent status = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (status == null) return;
+            int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            int pct = scale > 0 && level >= 0 ? level * 100 / scale : -1;
+            boolean charging = status.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                    == BatteryManager.BATTERY_STATUS_CHARGING;
+            if (widgetBattery != null) widgetBattery.setText(pct >= 0 ? pct + "%" : "--");
+            if (widgetBatteryNote != null) {
+                widgetBatteryNote.setText(charging ? "Charging" : "Battery");
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     // ---------------------------------------------------------------- gestures

@@ -20,10 +20,19 @@ public final class Prefs {
     public static final String HIDDEN = "hidden_packages";
     public static final String DARK = "dark";
     public static final String LABELS = "labels";
+    public static final String LOCK_STYLE = "lock_style";
+    public static final String LOCK_GREETING = "lock_greeting";
+    public static final String LOCK_DATE = "lock_date";
+    public static final String LOCK_ACTIONS = "lock_actions";
+    public static final String LOCK_WALLPAPER = "lock_wallpaper";
 
     public static final String STYLE_IOS = "ios";
     public static final String STYLE_CIRCLE = "circle";
     public static final String STYLE_ORIGINAL = "original";
+
+    public static final String LOCK_BIG = "big";
+    public static final String LOCK_STACK = "stack";
+    public static final String LOCK_MINIMAL = "minimal";
 
     private Prefs() {}
 
@@ -82,6 +91,29 @@ public final class Prefs {
 
     public static boolean labels(Context c) {
         return get(c).getBoolean(LABELS, true);
+    }
+
+    public static String lockStyle(Context c) {
+        return get(c).getString(LOCK_STYLE, LOCK_BIG);
+    }
+
+    /** Empty means a greeting that follows the time of day. */
+    public static String lockGreeting(Context c) {
+        String s = get(c).getString(LOCK_GREETING, "");
+        return s == null ? "" : s;
+    }
+
+    public static boolean lockDate(Context c) {
+        return get(c).getBoolean(LOCK_DATE, true);
+    }
+
+    public static boolean lockActions(Context c) {
+        return get(c).getBoolean(LOCK_ACTIONS, true);
+    }
+
+    /** "same" follows the home wallpaper. */
+    public static String lockWallpaper(Context c) {
+        return get(c).getString(LOCK_WALLPAPER, "same");
     }
 
     /** String form of the icon settings, used to detect a change. */

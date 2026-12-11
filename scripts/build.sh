@@ -8,8 +8,8 @@ BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-34/android.jar"
 OUT="build"
 APP="app/src/main"
-VERSION_NAME="1.1.0"
-VERSION_CODE="3"
+VERSION_NAME="1.2.0"
+VERSION_CODE="4"
 APK="$OUT/HyperIOS-$VERSION_NAME.apk"
 
 [ -x "$BT/aapt2" ] || { echo "aapt2 not found in $BT"; exit 1; }

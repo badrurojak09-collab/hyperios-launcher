@@ -14,6 +14,12 @@ Minimum Android 14 (API 34).
 - Halaman kedua: jam besar, tombol cepat (Wi-Fi, Bluetooth, lampu, suara)
   dan daftar aplikasi yang sering dipakai.
 - App drawer dengan pencarian, huruf A-Z, dan tab *All apps* / *Recent*.
+- Widget HyperOS di halaman kedua: jam besar dengan baterai, control center
+  (Wi-Fi, Bluetooth, lampu, suara) dan kartu lock screen.
+- Lock screen HyperOS: jam besar, sapaan, tanggal dan tombol cepat
+  (lampu, kamera, telepon). Usap ke atas untuk membuka kunci.
+- Atur lock screen di Settings > Lock screen: gaya jam, sapaan, tanggal,
+  tombol cepat dan pratinjau.
 - Tekan lama di ruang kosong untuk panel HyperOS (wallpaper, ikon, grid, pengaturan).
 - Sembunyikan aplikasi dari home, drawer dan dock. Atur lagi di Settings > Hidden apps.
 - Ukuran ikon: kecil, normal, besar.
@@ -33,13 +39,19 @@ export ANDROID_HOME=$HOME/Android/Sdk
 ./scripts/build.sh
 ```
 
-APK hasil build: `build/HyperIOS-1.1.0.apk`.
+APK hasil build: `build/HyperIOS-1.2.0.apk`.
 
 ## Pasang
 
 1. Pasang APK di perangkat Android 14 atau lebih baru.
 2. Buka **Settings > Apps > Default apps > Home app**.
 3. Pilih **HyperIOS**.
+
+## Catatan lock screen
+
+Android tidak mengizinkan aplikasi biasa mengganti lock screen sistem.
+Lock screen HyperIOS adalah halaman dalam aplikasi. Buka dari halaman widget
+atau dari Settings > Lock screen.
 
 ## Catatan gesture
 

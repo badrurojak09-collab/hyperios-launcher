@@ -30,6 +30,12 @@
         </activity>
 
         <activity
+            android:name=".LockActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/LockTheme" />
+
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:screenOrientation="portrait"
